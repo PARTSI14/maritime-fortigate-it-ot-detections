@@ -1,0 +1,72 @@
+title: FortiGate SSO Admin Login (for correlation)
+id: 8f8cd76f-8baf-4a66-96a8-d299743c5e4c
+name: fortigate_sso_admin_login
+status: experimental
+description: Base rule - successful FortiCloud SSO admin login.
+author: PARTSI14
+date: 2026-12-02
+logsource:
+  product: fortios
+  service: event
+detection:
+  selection:
+    type: event
+    subtype: system
+    logid: '0100032001'
+    method: sso
+  condition: selection
+level: informational
+---
+title: FortiGate Admin or VPN User Change (for correlation)
+id: 2d7b2d0b-6083-49ee-a135-34add46c8ba6
+name: fortigate_account_change
+status: experimental
+description: Base rule - admin, local user or user group added/edited.
+author: PARTSI14
+date: 2026-12-02
+logsource:
+  product: fortios
+  service: event
+detection:
+  selection:
+    type: event
+    subtype: system
+    cfgpath:
+      - 'system.admin'
+      - 'user.local'
+      - 'user.group'
+      - 'vpn.ssl.web.portal'
+    action:
+      - 'Add'
+      - 'Edit'
+  condition: selection
+level: informational
+---
+title: FortiGate Account Created or Modified Shortly After SSO Login
+id: a274fadc-513b-4dfd-b16d-69582aaf3fef
+status: experimental
+description: |
+  FortiCloud SSO admin login followed within 5 minutes by creation/modification of admin,
+  local VPN users, user groups or VPN portals on the same device. This matches the
+  automated CVE-2026-24858 playbook (login -> rogue admin -> VPN user -> config export).
+references:
+  - https://fortiguard.com/psirt/FG-IR-26-060
+  - https://arcticwolf.com/resources/blog-uk/cve-2026-24858-forticloud-sso-authentication-bypass-vulnerability-exploited/
+author: PARTSI14
+date: 2026-12-02
+tags:
+  - attack.persistence
+  - attack.t1098
+  - attack.t1136.001
+  - cve.2026-24858
+correlation:
+  type: temporal_ordered
+  rules:
+    - fortigate_sso_admin_login
+    - fortigate_account_change
+  group-by:
+    - devname
+  timespan: 5m
+falsepositives:
+  - Administrator legitimately using SSO to onboard a user
+level: critical

@@ -1,0 +1,17 @@
+// SSL-VPN pool traffic reaching OT subnets (ECDIS, engine/machinery monitoring, cargo)
+// Severity: High | ATT&CK: T1021, ICS T0886 Remote Services
+// Requires FortiGate *traffic* logs. Define VPN pool and OT ranges per vessel.
+let vpn_pool = dynamic(["10.212.134.0/24"]);           // FortiGate default SSL-VPN pool – adjust
+let ot_subnets = dynamic(["10.50.0.0/16", "192.168.100.0/24"]);  // bridge / engine-room networks
+let approved_vendor_users = dynamic([]);                // e.g. AMS vendor accounts with change ticket
+CommonSecurityLog
+| where TimeGenerated > ago(1d)
+| where DeviceVendor =~ "Fortinet" and DeviceProduct has "Fortigate"
+| where ipv4_is_in_any_range(SourceIP, vpn_pool) and ipv4_is_in_any_range(DestinationIP, ot_subnets)
+| where DeviceAction !in~ ("deny", "block", "dropped")
+| extend VpnUser = coalesce(SourceUserName, extract(@"FTNTFGTunauthuser=([^;]+)", 1, AdditionalExtensions))
+| where VpnUser !in~ (approved_vendor_users)
+| summarize Sessions = count(), DstPorts = make_set(DestinationPort, 20), Targets = make_set(DestinationIP, 50),
+            Bytes = sum(SentBytes + ReceivedBytes), First = min(TimeGenerated), Last = max(TimeGenerated)
+    by DeviceName, VpnUser, SourceIP
+| order by Sessions desc

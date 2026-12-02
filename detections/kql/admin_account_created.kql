@@ -1,0 +1,8 @@
+// MFG-003 / MFG-004 – New FortiGate local admin (flag campaign names)
+// Severity: High / Critical | ATT&CK: T1136.001
+let campaign_names = dynamic(["audit","backup","itadmin","secadmin","support","backupadmin","deploy","remoteadmin"]);
+FortiGateEvents
+| where TimeGenerated > ago(1d)
+| where ftnt_cfgpath =~ "system.admin" and DeviceAction =~ "Add"
+| extend CampaignName = ftnt_cfgobj in~ (campaign_names)
+| project TimeGenerated, DeviceName, CreatedBy = ftnt_user, NewAdmin = ftnt_cfgobj, ftnt_cfgattr, SourceIP, CampaignName

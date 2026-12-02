@@ -1,0 +1,36 @@
+title: FortiGate Admin Login via FortiCloud SSO
+id: dd10d156-9ec7-4bbc-b58c-9baf70b066dc
+status: experimental
+description: |
+  Detects a successful administrative login to a FortiGate using FortiCloud SSO.
+  CVE-2026-24858 lets an attacker with their own FortiCloud account log into other
+  customers' devices when FortiCloud SSO is enabled. On vessels where shore staff never
+  use FortiCloud SSO, any such login should be investigated.
+references:
+  - https://fortiguard.com/psirt/FG-IR-26-060
+  - https://www.uscg.mil/Portals/0/Images/cyber/Maritime%20Cyber%20Alert%2002-26%20(joint%20with%20FBI)_TLP%20CLEAR.pdf
+author: PARTSI14
+date: 2026-12-02
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - attack.t1078.004
+  - cve.2026-24858
+logsource:
+  product: fortios
+  service: event
+detection:
+  selection_login:
+    type: event
+    subtype: system
+    logid: '0100032001'
+  selection_sso:
+    - method: sso
+    - ui|contains: 'sso'
+    - msg|contains:
+        - 'FortiCloud SSO'
+        - 'via sso'
+  condition: selection_login and selection_sso
+falsepositives:
+  - Legitimate administrators who use FortiCloud SSO (baseline the allowed accounts)
+level: medium

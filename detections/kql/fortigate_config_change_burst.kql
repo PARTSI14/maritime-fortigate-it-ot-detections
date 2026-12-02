@@ -1,0 +1,12 @@
+// Burst of configuration changes by one admin in a short window (automated tooling)
+// The CVE-2026-24858 campaign made admin + VPN user + config export within seconds.
+// Severity: Medium | ATT&CK: T1562.004, T1098
+FortiGateEvents
+| where TimeGenerated > ago(1d)
+| where logid in ("0100044545", "0100044546", "0100044547")
+| summarize Changes = count(), Paths = make_set(ftnt_cfgpath), Objects = make_set(ftnt_cfgobj, 50),
+            Start = min(TimeGenerated), End = max(TimeGenerated)
+    by DeviceName, ftnt_user, bin(TimeGenerated, 2m)
+| where Changes >= 5 and array_length(Paths) >= 2
+| extend DurationSec = datetime_diff("second", End, Start)
+| order by Changes desc

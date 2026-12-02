@@ -1,0 +1,36 @@
+title: FortiGate Admin Login From Public IP Address
+id: 5f5ffe91-8da2-47a6-97b3-3a07f86f0585
+status: experimental
+description: |
+  Successful FortiGate administrative login whose source is not an RFC1918 / CGNAT address.
+  Vessel firewall management should only be reachable from trusted hosts or via VPN.
+  Admin GUI exposed over satcom is a recurring finding in maritime assessments.
+references:
+  - https://www.uscg.mil/Portals/0/Images/cyber/Maritime%20Cyber%20Alert%2002-26%20(joint%20with%20FBI)_TLP%20CLEAR.pdf
+author: PARTSI14
+date: 2026-12-02
+tags:
+  - attack.initial-access
+  - attack.t1133
+logsource:
+  product: fortios
+  service: event
+detection:
+  selection:
+    type: event
+    subtype: system
+    logid: '0100032001'
+  filter_private:
+    srcip|cidr:
+      - '10.0.0.0/8'
+      - '172.16.0.0/12'
+      - '192.168.0.0/16'
+      - '100.64.0.0/10'
+      - '127.0.0.0/8'
+  filter_trusted_shore:
+    # Replace with your shore SOC / fleet-management egress IPs
+    srcip|cidr: '198.51.100.0/24'
+  condition: selection and not 1 of filter_*
+falsepositives:
+  - Shore IT logging in directly from an approved public IP (add to filter_trusted_shore)
+level: high

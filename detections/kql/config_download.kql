@@ -1,0 +1,9 @@
+// MFG-005 – FortiGate configuration backup / download
+// Severity: High | ATT&CK: T1005, T1552.001
+let approved_backup_users = dynamic(["fmg-backup"]);   // FortiManager / backup service accounts
+FortiGateEvents
+| where TimeGenerated > ago(1d)
+| where Message has_any ("configuration backup", "config file has been downloaded", "backup the config")
+   or DeviceAction in~ ("backup", "download")
+| where ftnt_user !in~ (approved_backup_users)
+| project TimeGenerated, DeviceName, ftnt_user, SourceIP, ftnt_ui, Message

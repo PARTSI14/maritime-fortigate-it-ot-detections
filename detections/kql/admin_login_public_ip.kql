@@ -1,0 +1,9 @@
+// MFG-009 – Admin login to FortiGate from public (non-private, non-trusted) IP
+// Severity: High | ATT&CK: T1133
+let trusted_shore = dynamic(["198.51.100.0/24"]);   // shore SOC / fleet IT egress
+FortiGateEvents
+| where TimeGenerated > ago(1d)
+| where logid == "0100032001"
+| where not(ipv4_is_private(SourceIP)) and not(ipv4_is_in_range(SourceIP, "100.64.0.0/10"))
+| where not(ipv4_is_in_any_range(SourceIP, trusted_shore))
+| project TimeGenerated, DeviceName, ftnt_user, SourceIP, ftnt_ui, ftnt_method, Message

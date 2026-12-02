@@ -1,0 +1,36 @@
+title: FortiGate Firewall Policy Added or Changed From VPN Interface
+id: 098f3fc3-c229-4de4-8679-7cbcf3c7f2ee
+status: experimental
+description: |
+  Detects creation or modification of firewall policies that reference the SSL-VPN tunnel
+  interface. On vessels, this is a common way to open a path from a remote VPN session to
+  OT networks (ECDIS, engine and machinery monitoring). Tune the OT interface names for
+  your fleet (e.g. 'OT', 'BRIDGE', 'ENGINE', 'NAV').
+references:
+  - https://www.uscg.mil/Portals/0/Images/cyber/Maritime%20Cyber%20Alert%2002-26%20(joint%20with%20FBI)_TLP%20CLEAR.pdf
+author: PARTSI14
+date: 2026-12-02
+tags:
+  - attack.defense-evasion
+  - attack.t1562.004
+  - attack.lateral-movement
+logsource:
+  product: fortios
+  service: event
+detection:
+  selection_cfg:
+    type: event
+    subtype: system
+    cfgpath: 'firewall.policy'
+    action:
+      - 'Add'
+      - 'Edit'
+  selection_vpn:
+    cfgattr|contains:
+      - 'ssl.root'
+      - 'srcintf[ssl'
+      - 'tunnel'
+  condition: selection_cfg and selection_vpn
+falsepositives:
+  - Planned changes to remote-support access
+level: high

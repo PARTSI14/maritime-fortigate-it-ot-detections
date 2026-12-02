@@ -1,0 +1,12 @@
+// MFG-001 / MFG-002 – FortiGate admin login via FortiCloud SSO (CVE-2026-24858)
+// Severity: Medium (High if account matches published IOCs)  | ATT&CK: T1190, T1078.004
+let known_bad = dynamic(["cloud-init@mail.io", "cloud-noc@mail.io"]);
+let allowed_sso_admins = dynamic([]);   // baseline: FortiCloud accounts your shore team uses
+FortiGateEvents
+| where TimeGenerated > ago(1d)
+| where logid == "0100032001"
+| where ftnt_method =~ "sso" or ftnt_ui has "sso" or Message has_any ("FortiCloud SSO", "via sso")
+| where ftnt_user !in~ (allowed_sso_admins)
+| extend IsKnownIOC = ftnt_user has_any (known_bad)
+| extend Severity = iff(IsKnownIOC, "High", "Medium")
+| project TimeGenerated, DeviceName, ftnt_user, SourceIP, ftnt_ui, IsKnownIOC, Severity, Message

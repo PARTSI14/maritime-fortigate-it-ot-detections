@@ -1,0 +1,31 @@
+title: FortiGate SSO Login by Known Malicious FortiCloud Account (CVE-2026-24858)
+id: df30228d-4b0b-4215-b93e-8adc354d2ff2
+status: experimental
+description: |
+  Detects FortiGate administrative logins by FortiCloud accounts published as IOCs for the
+  CVE-2026-24858 exploitation campaign (January 2026). The same technique is named in
+  USCG/FBI Maritime Cyber Alert 02-26. Accounts were locked by Fortinet on 2026-01-22, so
+  hits are mostly relevant for retro-hunting historical logs.
+references:
+  - https://fortiguard.com/psirt/FG-IR-26-060
+  - https://www.fortinet.com/blog/psirt-blogs/analysis-of-sso-abuse-on-fortios
+author: PARTSI14
+date: 2026-12-02
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - cve.2026-24858
+logsource:
+  product: fortios
+  service: event
+detection:
+  selection:
+    type: event
+    subtype: system
+    user|contains:
+      - 'cloud-init@mail.io'
+      - 'cloud-noc@mail.io'   # second account - verify against FG-IR-26-060 IOC list
+  condition: selection
+falsepositives:
+  - Unlikely
+level: critical

@@ -1,0 +1,17 @@
+// Helper: FortiGate events from CommonSecurityLog with common FTNT extension fields extracted.
+// Save as a Sentinel function named `FortiGateEvents` and reuse in the analytics below.
+CommonSecurityLog
+| where DeviceVendor =~ "Fortinet" and DeviceProduct has "Fortigate"
+| extend
+    ftnt_type     = coalesce(extract(@"FTNTFGTtype=([^;]+)", 1, AdditionalExtensions), ""),
+    ftnt_subtype  = coalesce(extract(@"FTNTFGTsubtype=([^;]+)", 1, AdditionalExtensions), DeviceEventCategory),
+    ftnt_cfgpath  = extract(@"FTNTFGTcfgpath=([^;]+)", 1, AdditionalExtensions),
+    ftnt_cfgobj   = extract(@"FTNTFGTcfgobj=([^;]+)", 1, AdditionalExtensions),
+    ftnt_cfgattr  = extract(@"FTNTFGTcfgattr=([^;]+)", 1, AdditionalExtensions),
+    ftnt_method   = extract(@"FTNTFGTmethod=([^;]+)", 1, AdditionalExtensions),
+    ftnt_ui       = extract(@"FTNTFGTui=([^;]+)", 1, AdditionalExtensions),
+    ftnt_status   = coalesce(extract(@"FTNTFGTstatus=([^;]+)", 1, AdditionalExtensions), EventOutcome),
+    ftnt_remip    = extract(@"FTNTFGTremip=([^;]+)", 1, AdditionalExtensions),
+    ftnt_tunnelip = extract(@"FTNTFGTtunnelip=([^;]+)", 1, AdditionalExtensions),
+    ftnt_user     = coalesce(DestinationUserName, SourceUserName, extract(@"FTNTFGTuser=([^;]+)", 1, AdditionalExtensions)),
+    logid         = DeviceEventClassID

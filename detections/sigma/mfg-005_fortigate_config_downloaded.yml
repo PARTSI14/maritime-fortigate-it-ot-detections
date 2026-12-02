@@ -1,0 +1,37 @@
+title: FortiGate Configuration File Downloaded or Backed Up
+id: 2cbc16fb-4d31-4a8a-aa0e-8d0041e4f656
+status: experimental
+description: |
+  Detects download/backup of the full FortiGate configuration. Attackers exfiltrated configs
+  seconds after rogue admin creation. Configs contain credentials, VPN PSKs and network
+  topology, including IT/OT segmentation details of the vessel.
+references:
+  - https://www.bleepingcomputer.com/news/security/fortinet-blocks-exploited-forticloud-sso-zero-day-until-patch-is-ready/
+author: PARTSI14
+date: 2026-12-02
+tags:
+  - attack.collection
+  - attack.t1005
+  - attack.credential-access
+  - attack.t1552.001
+logsource:
+  product: fortios
+  service: event
+detection:
+  selection_base:
+    type: event
+    subtype: system
+  selection_msg:
+    msg|contains:
+      - 'configuration backup'
+      - 'config file has been downloaded'
+      - 'System config file has been downloaded'
+      - 'backup the config'
+  selection_action:
+    action:
+      - 'backup'
+      - 'download'
+  condition: selection_base and (selection_msg or selection_action)
+falsepositives:
+  - Scheduled backups by FortiManager / approved backup accounts (filter by user)
+level: high

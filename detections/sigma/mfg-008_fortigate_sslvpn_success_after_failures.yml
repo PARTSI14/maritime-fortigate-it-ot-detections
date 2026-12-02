@@ -1,0 +1,62 @@
+title: FortiGate SSL-VPN Login Failure (for spray correlation)
+id: 0849e309-6165-46c8-b2db-eb166e7ff435
+name: fortigate_sslvpn_fail_for_spray
+status: experimental
+description: Base rule - failed SSL-VPN authentication.
+author: PARTSI14
+date: 2026-12-02
+logsource:
+  product: fortios
+  service: event
+detection:
+  selection:
+    type: event
+    subtype: vpn
+    action: 'ssl-login-fail'
+  condition: selection
+level: low
+---
+title: FortiGate SSL-VPN Tunnel Up (for spray correlation)
+id: 885b13cd-6b95-4501-b5b4-092815559d1e
+name: fortigate_sslvpn_tunnel_up
+status: experimental
+description: Base rule - SSL-VPN tunnel established.
+author: PARTSI14
+date: 2026-12-02
+logsource:
+  product: fortios
+  service: event
+detection:
+  selection:
+    type: event
+    subtype: vpn
+    action: 'tunnel-up'
+  condition: selection
+level: informational
+---
+title: FortiGate SSL-VPN Success After Multiple Failures From Same Source
+id: 6cfb0e58-34a0-4dc0-9268-2c063baa439e
+status: experimental
+description: |
+  Failed SSL-VPN logins followed by a successful tunnel from the same remote IP within
+  30 minutes. Indicates successful brute force or use of leaked (FortiBleed) credentials.
+references:
+  - https://www.uscg.mil/Portals/0/Images/cyber/Maritime%20Cyber%20Alert%2002-26%20(joint%20with%20FBI)_TLP%20CLEAR.pdf
+author: PARTSI14
+date: 2026-12-02
+tags:
+  - attack.credential-access
+  - attack.t1110.003
+  - attack.initial-access
+  - attack.t1078
+correlation:
+  type: temporal_ordered
+  rules:
+    - fortigate_sslvpn_fail_for_spray
+    - fortigate_sslvpn_tunnel_up
+  group-by:
+    - remip
+  timespan: 30m
+falsepositives:
+  - User finally entering the right password (raise threshold or require 5+ failures)
+level: high

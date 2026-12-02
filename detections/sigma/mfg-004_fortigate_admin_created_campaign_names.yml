@@ -1,0 +1,38 @@
+title: FortiGate Admin Created With Name Used in CVE-2026-24858 Campaign
+id: 8b362343-1cd5-4773-a5d7-ed92f3c80700
+status: experimental
+description: |
+  Detects creation of FortiGate admin accounts whose names match those reported in the
+  CVE-2026-24858 campaign. Fortinet notes the list changed during analysis, so treat it as
+  a starting point and combine with MFG-003.
+references:
+  - https://www.fortinet.com/blog/psirt-blogs/analysis-of-sso-abuse-on-fortios
+  - https://arcticwolf.com/resources/blog-uk/cve-2026-24858-forticloud-sso-authentication-bypass-vulnerability-exploited/
+author: PARTSI14
+date: 2026-12-02
+tags:
+  - attack.persistence
+  - attack.t1136.001
+  - cve.2026-24858
+logsource:
+  product: fortios
+  service: event
+detection:
+  selection:
+    type: event
+    subtype: system
+    cfgpath: 'system.admin'
+    action: 'Add'
+    cfgobj:
+      - 'audit'
+      - 'backup'
+      - 'itadmin'
+      - 'secadmin'
+      - 'support'
+      - 'backupadmin'
+      - 'deploy'
+      - 'remoteadmin'
+  condition: selection
+falsepositives:
+  - Organisations that legitimately use these generic names (rename them)
+level: critical

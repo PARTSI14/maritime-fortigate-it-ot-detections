@@ -1,0 +1,20 @@
+// MFG-007 / MFG-008 – SSL-VPN brute force and success after failures (FortiBleed / spraying)
+// Severity: Medium / High | ATT&CK: T1110, T1110.003, T1078
+let window = 30m;
+let fail_threshold = 5;
+let fails = FortiGateEvents
+    | where TimeGenerated > ago(1d)
+    | where ftnt_subtype =~ "vpn" and DeviceAction =~ "ssl-login-fail"
+    | summarize Failures = count(), Users = make_set(ftnt_user, 50), FirstFail = min(TimeGenerated), LastFail = max(TimeGenerated)
+        by DeviceName, RemoteIP = coalesce(ftnt_remip, SourceIP);
+let success = FortiGateEvents
+    | where TimeGenerated > ago(1d)
+    | where ftnt_subtype =~ "vpn" and DeviceAction =~ "tunnel-up"
+    | project SuccessTime = TimeGenerated, DeviceName, RemoteIP = coalesce(ftnt_remip, SourceIP), SuccessUser = ftnt_user, ftnt_tunnelip;
+fails
+| where Failures >= fail_threshold
+| join kind=leftouter success on DeviceName, RemoteIP
+| where isempty(SuccessTime) or SuccessTime between (FirstFail .. LastFail + window)
+| extend Outcome = iff(isnotempty(SuccessTime), "SUCCESS AFTER FAILURES", "brute force only")
+| extend Severity = iff(Outcome startswith "SUCCESS", "High", "Medium")
+| project DeviceName, RemoteIP, Failures, Users, FirstFail, LastFail, Outcome, SuccessUser, SuccessTime, ftnt_tunnelip, Severity

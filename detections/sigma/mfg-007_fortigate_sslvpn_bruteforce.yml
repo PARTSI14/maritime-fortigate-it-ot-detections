@@ -1,0 +1,48 @@
+title: FortiGate SSL-VPN Login Failure
+id: ec13d1bc-0254-498f-806c-591a9dea0745
+name: fortigate_sslvpn_login_fail
+status: experimental
+description: Base rule - failed SSL-VPN authentication on FortiGate.
+author: PARTSI14
+date: 2026-12-02
+tags:
+  - attack.credential-access
+  - attack.t1110
+logsource:
+  product: fortios
+  service: event
+detection:
+  selection:
+    type: event
+    subtype: vpn
+    action: 'ssl-login-fail'
+  condition: selection
+falsepositives:
+  - Users mistyping passwords
+level: low
+---
+title: FortiGate SSL-VPN Brute Force From Single Source
+id: 77365196-b116-4ee0-b55c-8e96efa023c4
+status: experimental
+description: |
+  10 or more failed SSL-VPN logins from the same remote IP within 10 minutes.
+  MCA 02-26 lists brute force against FortiGate as an observed TTP.
+references:
+  - https://www.uscg.mil/Portals/0/Images/cyber/Maritime%20Cyber%20Alert%2002-26%20(joint%20with%20FBI)_TLP%20CLEAR.pdf
+author: PARTSI14
+date: 2026-12-02
+tags:
+  - attack.credential-access
+  - attack.t1110
+correlation:
+  type: event_count
+  rules:
+    - fortigate_sslvpn_login_fail
+  group-by:
+    - remip
+  timespan: 10m
+  condition:
+    gte: 10
+falsepositives:
+  - Misconfigured client retrying with old password
+level: medium

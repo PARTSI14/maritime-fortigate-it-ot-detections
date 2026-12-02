@@ -1,0 +1,27 @@
+title: FortiGate Local Administrator Account Created
+id: fab8ac2a-d91f-49db-b18c-96520467604e
+status: experimental
+description: |
+  Detects creation of a new local administrator on a FortiGate. Rogue admin creation within
+  seconds of initial access was the main persistence step in CVE-2026-24858 exploitation.
+  On a vessel firewall, admin changes should be rare and change-managed.
+references:
+  - https://www.uscg.mil/Portals/0/Images/cyber/Maritime%20Cyber%20Alert%2002-26%20(joint%20with%20FBI)_TLP%20CLEAR.pdf
+author: PARTSI14
+date: 2026-12-02
+tags:
+  - attack.persistence
+  - attack.t1136.001
+logsource:
+  product: fortios
+  service: event
+detection:
+  selection:
+    type: event
+    subtype: system
+    cfgpath: 'system.admin'
+    action: 'Add'
+  condition: selection
+falsepositives:
+  - Planned administrator onboarding (correlate with change tickets)
+level: high

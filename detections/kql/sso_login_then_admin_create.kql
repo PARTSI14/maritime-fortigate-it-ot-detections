@@ -1,0 +1,20 @@
+// MFG-010 – SSO admin login followed within 5 min by admin / VPN user / group / portal changes
+// Severity: High | ATT&CK: T1190 -> T1136.001, T1098
+let lookback = 1d;
+let window = 5m;
+let sso = FortiGateEvents
+    | where TimeGenerated > ago(lookback)
+    | where logid == "0100032001" and (ftnt_method =~ "sso" or ftnt_ui has "sso")
+    | project SsoTime = TimeGenerated, DeviceName, SsoUser = ftnt_user, SsoSrc = SourceIP;
+let changes = FortiGateEvents
+    | where TimeGenerated > ago(lookback)
+    | where ftnt_cfgpath in~ ("system.admin", "user.local", "user.group", "vpn.ssl.web.portal", "vpn.ssl.settings")
+    | where DeviceAction in~ ("Add", "Edit")
+    | project ChangeTime = TimeGenerated, DeviceName, ChangeUser = ftnt_user, ftnt_cfgpath, ftnt_cfgobj, DeviceAction;
+sso
+| join kind=inner changes on DeviceName
+| where ChangeTime between (SsoTime .. SsoTime + window)
+| summarize Changes = make_set(strcat(DeviceAction, " ", ftnt_cfgpath, ":", ftnt_cfgobj)), FirstChange = min(ChangeTime)
+    by DeviceName, SsoUser, SsoSrc, SsoTime
+| extend SecondsToFirstChange = datetime_diff("second", FirstChange, SsoTime)
+| order by SsoTime desc
