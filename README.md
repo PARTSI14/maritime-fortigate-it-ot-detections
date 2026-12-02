@@ -4,6 +4,10 @@
 
 ![status](https://img.shields.io/badge/status-active-brightgreen) ![sigma](https://img.shields.io/badge/Sigma-rules-blue) ![kql](https://img.shields.io/badge/KQL-Sentinel-0078D4) ![attack](https://img.shields.io/badge/MITRE-ATT%26CK%20Enterprise%20%2B%20ICS-red) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
+<p align="center">
+  <img src="maritime-fortigate-linkedin.png" alt="Threat brief" width="700">
+</p>
+
 ---
 
 ## TL;DR
