@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  sigma:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install sigma-cli pysigma-backend-splunk
+      - name: Validate Sigma rules
+        run: sigma check -c .sigma-validation.yml --fail-on-issues detections/sigma/
+      - name: Convert to Splunk (smoke test)
+        run: sigma convert -t splunk --without-pipeline detections/sigma/ > /dev/null
+
+  auditor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - run: pytest -q
