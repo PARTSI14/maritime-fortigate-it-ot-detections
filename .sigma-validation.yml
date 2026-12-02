@@ -1,0 +1,9 @@
+# Validators excluded in CI.
+# number_as_string: FortiOS logids are intentionally strings (leading zeros).
+# namespace_tag: cve.* tags. d3_fendtag: needs network to fetch MITRE D3FEND data.
+validators:
+  - all
+  - -number_as_string
+  - -namespace_tag
+  - -d3_fendtag
+exclusions: {}
