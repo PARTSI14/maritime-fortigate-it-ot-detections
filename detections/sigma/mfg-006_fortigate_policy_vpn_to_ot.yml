@@ -12,7 +12,7 @@ author: PARTSI14
 date: 2026-12-02
 tags:
   - attack.defense-evasion
-  - attack.t1562.004
+  - attack.t1686.002
   - attack.lateral-movement
 logsource:
   product: fortios
