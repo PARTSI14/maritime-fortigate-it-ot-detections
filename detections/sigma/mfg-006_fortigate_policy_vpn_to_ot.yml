@@ -11,7 +11,7 @@ references:
 author: PARTSI14
 date: 2026-12-02
 tags:
-  - attack.defense-evasion
+  - attack.defense-impairment
   - attack.t1686.002
   - attack.lateral-movement
 logsource:
